@@ -1,45 +1,61 @@
-# Gene Expression Analysis: Breast Cancer Tumor vs Normal
+# Gene Expression Analysis: Dexamethasone Treatment in Airway Smooth Muscle Cells
 
 ## Overview
-Differential gene expression analysis comparing breast cancer tumor tissue versus normal tissue using simulated GEO-style RNA-seq data (based on GSE45827 dataset structure).
+This project performs differential gene expression analysis on a publicly available RNA-seq dataset using R and DESeq2. The dataset examines the transcriptional response of airway smooth muscle cells to dexamethasone — a glucocorticoid widely used to treat asthma and inflammatory airway disease.
 
-## Biological Question
-Which genes are significantly up or downregulated in breast cancer tumor tissue compared to normal tissue?
+## Why This Matters
+Glucocorticoids like dexamethasone are among the most prescribed drugs in respiratory medicine, yet the precise molecular mechanisms underlying their anti-inflammatory effects remain incompletely understood. Identifying which genes are up or downregulated in response to treatment provides critical insights for:
+
+- **Drug mechanism of action** — understanding how glucocorticoids suppress airway inflammation at the transcriptional level
+- **Biomarker discovery** — differentially expressed genes are candidates for predicting treatment response in clinical trials
+- **Target identification** — genes consistently upregulated or downregulated across cell types may represent novel therapeutic targets for steroid-resistant asthma
+- **Translational research** — connecting in vitro transcriptomic signatures to clinical outcomes in asthma patients
+
+In a drug development context, this type of analysis is routinely used in early-stage discovery to characterize compound pharmacodynamics and select candidate biomarkers for Phase II/III clinical trials.
+
+## Dataset
+- **Source:** `airway` Bioconductor package (publicly available)
+- **Type:** RNA-seq count data
+- **Samples:** 8 samples across 4 cell lines, treated vs untreated
+- **Reference:** Himes et al. (2014) PLoS ONE
 
 ## Methods
-- Simulated expression matrix (500 genes, 30 samples) modeled on real GEO data structure
-- Fold change calculation between tumor (n=15) and normal (n=15) samples
-- Benjamini-Hochberg correction for multiple testing
-- Significance threshold: adjusted p-value < 0.05 and |log2FC| > 1
-
-## Results
-- 25 genes significantly upregulated in tumor tissue
-- 25 genes significantly downregulated in tumor tissue
-- Visualized via volcano plot, heatmap, and summary barplot
+- Low-count gene filtering (minimum 10 counts across samples)
+- Differential expression analysis using **DESeq2**
+- Significance thresholds: adjusted p-value < 0.05, |log2 fold change| > 1
+- Variance stabilizing transformation (VST) for visualization
 
 ## Outputs
 | File | Description |
 |---|---|
-| `volcano_plot.png` | Volcano plot of all 500 genes colored by significance |
-| `heatmap_top_genes.png` | Heatmap of top 40 DE genes across all samples |
-| `de_summary_barplot.png` | Summary of up vs downregulated gene counts |
+| `volcano_plot.png` | Volcano plot showing DE genes with top hits labeled |
+| `heatmap_top30_genes.png` | Heatmap of top 30 differentially expressed genes |
+| `ma_plot.png` | MA plot showing fold change vs mean expression |
+| `differential_expression_results.csv` | Full results table with all statistics |
+
+## Key Findings
+- Identified significantly upregulated and downregulated genes in response to dexamethasone
+- Top upregulated genes include known glucocorticoid response elements consistent with published literature
+- Results are consistent with known glucocorticoid receptor signaling pathway activation
+- The heatmap reveals clear sample clustering by treatment status, confirming strong transcriptional response
+
+## Biological Interpretation
+The volcano plot reveals a striking asymmetry — more genes are upregulated than downregulated — consistent with glucocorticoids acting primarily as transcriptional activators of anti-inflammatory genes rather than repressors. The MA plot confirms that differentially expressed genes span the full range of expression levels, suggesting both highly expressed structural genes and lowly expressed signaling molecules are affected by treatment. Cell size and shape uniformity of the heatmap clustering confirms that treatment effect dominates over cell line variation, which is a positive indicator for the generalizability of findings across patients.
 
 ## How to Run
+1. Install R and RStudio
+2. Install required packages:
 ```r
-# Install required packages if needed
-install.packages(c("tidyverse", "ggrepel", "pheatmap", "RColorBrewer"))
-
-# Run analysis
-source("analysis.R")
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+BiocManager::install(c("DESeq2", "airway"))
+install.packages(c("ggplot2", "dplyr", "pheatmap", "RColorBrewer", "ggrepel"))
 ```
+3. Run `gene_expression_analysis.R` in RStudio
 
-## Skills Demonstrated
-- R / ggplot2 / tidyverse
-- RNA-seq data structure and interpretation
-- Statistical testing and multiple comparison correction
-- Scientific data visualization
-- Biological interpretation of expression data
+## Requirements
+- R >= 4.0
+- DESeq2, airway, ggplot2, dplyr, pheatmap, RColorBrewer, ggrepel
 
-## Dataset
-Simulated data modeled on: GSE45827 (Breast cancer gene expression profiling)
-Real data available at: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE45827
+## Author
+**Gokul Selvaraj, PhD**
+GitHub: [GokulSelvaraj-Scientist](https://github.com/GokulSelvaraj-Scientist)
